@@ -24,8 +24,8 @@ importers:
         specifier: 1.14.17
         version: 1.14.17
       '@tryghost/metafield-types':
-        specifier: 0.7.1
-        version: 0.7.1
+        specifier: 0.7.2
+        version: 0.7.2
       lodash:
         specifier: 4.18.1
         version: 4.18.1
@@ -1089,8 +1089,8 @@ packages:
   '@tryghost/admin-api@1.14.17':
     resolution: {integrity: sha512-EephctaAaXW/nl9VEhvi9xgmBkYeI43Mo9QnhC38iri3HZtVTzo2YGLTHS56CRKhugUsjOB0+im1f0RXqKfxqQ==}
 
-  '@tryghost/metafield-types@0.7.1':
-    resolution: {integrity: sha512-nzM/7ErPV89F3y6N0x1I0rG2yQJW6nmeHwO5NbPSCNULworHYfwo3zxTOPBKT3o6jUSb6ZuYPaVb7ytGSztQIg==}
+  '@tryghost/metafield-types@0.7.2':
+    resolution: {integrity: sha512-5Rjw6FyxYvgYliGep4aqm1SX76AT/et+YdV7ZO927K3ppKRKouiIWJZ8rRkpyFHMi7s9I3NBdQ2XRprbfdXBWQ==}
 
   '@tryghost/pro-ship@2.0.5':
     resolution: {integrity: sha512-3WeoGv5LIX0bfcFehm0ouarvAWD1TubWqlc14DgR0Jvsl7HjPDDo6ry6PZpKRqzbwAPFPrwAv3Mw/UgA4CKqbw==}
@@ -4384,7 +4384,7 @@ snapshots:
       - debug
       - supports-color
 
-  '@tryghost/metafield-types@0.7.1':
+  '@tryghost/metafield-types@0.7.2':
     dependencies:
       libphonenumber-js: 1.13.18
       zod: 4.6.7
