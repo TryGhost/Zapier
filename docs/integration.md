@@ -125,10 +125,29 @@ specific active paid tier. Update Member also exposes `Remove complimentary
 subscriptions`, which sends an empty `tiers` array to Ghost and removes the
 member's complimentary tier assignments.
 
+`Complimentary tier expiry` sets how long that tier lasts: Forever (also
+what a blank field means), 1 month, 3 months, 6 months, 1 year, or Custom
+date, which shows a `Complimentary tier expiry date` input. The app sends the
+end as the tier's `expiry_at` (`tiers: [{ id, expiry_at }]`), which Ghost
+accepts on both create and edit. Like Ghost Admin's own "Add complimentary
+subscription" durations, a preset ends at the start of the UTC day that many
+months away, using the last day of a shorter month (Jan 31 + 1 month is
+Feb 28). A custom date is sent as the moment Zapier gives the app. Ghost's
+daily `clean-expired-comped` job removes complimentary tiers whose expiry is
+before the start of the current UTC day, so the app halts on a custom date
+before that (a time earlier today is still accepted), as well as on a blank or
+unparseable one. Forever sends no
+`expiry_at`, which Ghost reads as no expiry: on Update Member that clears an
+expiry the member's tier already had. Forever counts as no expiry everywhere,
+so on its own it never halts a Zap. Any other expiry without a
+`Complimentary tier` is ignored, so a Zap whose mapped tier is empty on a run
+grants nothing instead of halting; combined with `Remove complimentary
+subscriptions` or the deprecated field below, it halts like the tier does.
+
 The older `Complimentary premium plan` field still exists for existing Zaps,
 but it is deprecated. It can only add or remove the site's default
-complimentary tier and it still depends on the legacy Ghost `comped` behavior.
-Do not combine it with the newer tier-specific fields; the app returns a
+complimentary tier, with no expiry, and it still depends on the legacy Ghost
+`comped` behavior. Do not combine it with the newer tier-specific fields; the app returns a
 halted error instead of guessing which complimentary path should win.
 
 One Ghost edge case is deliberate: on sites without Stripe connected, Ghost
