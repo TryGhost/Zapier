@@ -26,7 +26,7 @@
     "@tryghost/metafield-types": "0.7.2",
     "lodash": "4.18.1",
     "semver": "7.8.6",
-    "zapier-platform-core": "19.3.0"
+    "zapier-platform-core": "19.4.0"
   },
   "devDependencies": {
     "@tryghost/pro-ship": "2.0.5",
