@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+node_version=$(<.nvmrc)
+if [[ ! -x "$HOME/.local/bin/node" || $(node -v) != "$node_version".* ]]; then
+    echo "Installing Node $node_version"
+    time N_PREFIX="$HOME/.local" npm exec --yes --package=n@12.0.0 -- n "$node_version"
+    hash -r
+fi
+
+echo "Preparing pnpm for Node $(node -v)"
+time corepack enable pnpm
+time corepack install
+
+echo 'Installing locked dependencies'
+time pnpm install --frozen-lockfile

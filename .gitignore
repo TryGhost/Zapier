@@ -4,6 +4,7 @@ node_modules
 .environment
 .env
 coverage
+.amp/portals/*
 test-e2e/.env.local
 # local Ghost checkout + runtime files used by the e2e suite
 /Ghost
