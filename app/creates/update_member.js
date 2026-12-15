@@ -18,12 +18,10 @@ const updateMember = async (z, bundle) => {
         memberData.subscribed = bundle.inputData.subscribed;
     } else if (countSpecified && bundle.inputData.newsletter_count === 'multiple') {
         // Default newsletters is definitely set to false (using !(value !== false) because booleans are sometimes stringified before being set)
-        if (
-            !(
-                'newsletters_keepsame' in bundle.inputData &&
-                bundle.inputData.newsletters_keepsame !== false
-            )
-        ) {
+        if (!(
+            'newsletters_keepsame' in bundle.inputData &&
+            bundle.inputData.newsletters_keepsame !== false
+        )) {
             memberData.newsletters =
                 'newsletters' in bundle.inputData
                     ? bundle.inputData.newsletters.map((id) => ({ id }))
