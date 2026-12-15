@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Let the e2e runner start Docker on demand. Orb shells can lack the docker group.
+sudo -n systemctl start docker.socket
+if [[ ! -w /run/docker.sock ]]; then
+    sudo -n chgrp "$(id -gn)" /run/docker.sock
+fi
