@@ -80,6 +80,10 @@ const fixtures = {
         name: 'E2E Tiered Member',
         email: 'e2e-tiered-member@example.com',
     },
+    expiringCompMember: {
+        name: 'E2E Expiring Comp Member',
+        email: 'e2e-expiring-comp-member@example.com',
+    },
     publishedPost: {
         title: 'E2E Published Post',
         html: '<p>Published by the Zapier e2e suite.</p>',

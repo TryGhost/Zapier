@@ -4,6 +4,7 @@ import {
     customFieldOutputs,
     customFieldValuesFrom,
 } from '../lib/custom_fields.js';
+import { compExpiryAt, hasCompExpiry } from '../lib/comp_expiry.js';
 
 const updateMember = async (z, bundle) => {
     const memberData = {
@@ -38,23 +39,29 @@ const updateMember = async (z, bundle) => {
 
     // isEnabled keeps a stringified 'false' from removing comps by accident
     const removeComped = isEnabled(bundle.inputData.comped_remove);
+    // a complimentary tier and its expiry count as one input below
+    const compedTierSet = bundle.inputData.comped_tier || hasCompExpiry(bundle.inputData);
 
     // the three complimentary inputs are mutually exclusive - error rather
     // than guess which one was meant. `comped` counts as used when it is set
     // at all because `false` actively removes a comp via the deprecated path
-    if (bundle.inputData.comped_tier && removeComped) {
+    if (compedTierSet && removeComped) {
         throw new z.errors.HaltedError(
-            'Use either "Complimentary tier" or "Remove complimentary subscriptions", not both.',
+            'Use either "Complimentary tier" and "Complimentary tier expiry", or "Remove complimentary subscriptions", not both.',
         );
     }
-    if ((bundle.inputData.comped_tier || removeComped) && bundle.inputData.comped !== undefined) {
+    if ((compedTierSet || removeComped) && bundle.inputData.comped !== undefined) {
         throw new z.errors.HaltedError(
-            'The deprecated "Complimentary premium plan" field cannot be combined with "Complimentary tier" or "Remove complimentary subscriptions" - leave it blank.',
+            'The deprecated "Complimentary premium plan" field cannot be combined with "Complimentary tier", "Complimentary tier expiry" or "Remove complimentary subscriptions" - leave it blank.',
         );
     }
 
     if (bundle.inputData.comped_tier) {
-        memberData.tiers = [{ id: bundle.inputData.comped_tier }];
+        const tier = { id: bundle.inputData.comped_tier };
+        if (hasCompExpiry(bundle.inputData)) {
+            tier.expiry_at = compExpiryAt(z, bundle.inputData);
+        }
+        memberData.tiers = [tier];
     } else if (removeComped) {
         // an empty tiers array removes all complimentary subscriptions
         memberData.tiers = [];
@@ -168,7 +175,39 @@ export default {
                 required: false,
                 dynamic: 'tier_created.id.name',
                 helpText:
-                    "Give the member a free of charge subscription to a specific paid tier. Cannot be combined with the other complimentary fields. On sites without a connected Stripe account the tier is attached, but the member's status is not recalculated until Stripe is connected.",
+                    'Give the member a free of charge subscription to a specific paid tier. Set how long it lasts with "Complimentary tier expiry": leaving that blank makes it last forever, even if the member\'s tier had an expiry before. Cannot be combined with the other complimentary fields. On sites without a connected Stripe account the tier is attached, but the member\'s status is not recalculated until Stripe is connected.',
+            },
+            {
+                key: 'comped_expiry',
+                label: 'Complimentary tier expiry',
+                required: false,
+                choices: {
+                    forever: 'Forever',
+                    '1_month': '1 month',
+                    '3_months': '3 months',
+                    '6_months': '6 months',
+                    '1_year': '1 year',
+                    custom: 'Custom date',
+                },
+                helpText:
+                    'How long the "Complimentary tier" lasts. Leave blank or choose Forever for one that never expires, or choose Custom date to pick the day it ends. Only used with "Complimentary tier".',
+                altersDynamicFields: true,
+            },
+            function (z, bundle) {
+                if (bundle.inputData.comped_expiry !== 'custom') {
+                    return [];
+                }
+
+                return [
+                    {
+                        key: 'comped_expiry_date',
+                        label: 'Complimentary tier expiry date',
+                        type: 'datetime',
+                        required: true,
+                        helpText:
+                            'When the complimentary tier ends. It cannot be before today, going by UTC. Ghost removes expired complimentary tiers once a day.',
+                    },
+                ];
             },
             {
                 key: 'comped_remove',
