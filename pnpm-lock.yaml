@@ -9,7 +9,7 @@ overrides:
   diff@>=6.0.0 <8.0.3: '>=8.0.3'
   form-data@<4.0.6: '>=4.0.6'
   glob@>=10.0.0 <14.0.4: 15.0.10
-  minimatch@>=7.0.0 <11.0.5: 11.0.13
+  minimatch@>=7.0.0 <11.0.5: 11.0.22
   sigstore@<4.1.1: '>=4.1.1'
   simple-git@<4.0.2: 4.3.0
   tar@<7.5.16: '>=7.5.16'
@@ -672,9 +672,6 @@ packages:
     peerDependenciesMeta:
       '@types/node':
         optional: true
-
-  '@isaacs/nonrecursive-glob-match@1.1.0':
-    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
   '@isaacs/nonrecursive-glob-match@1.1.13':
     resolution: {integrity: sha512-ap2HdFYRGVOtvlEWco4U6rroKG8eFIjVCZPggbCBzctGQ/b/U6AFpfYiQazEkpo7aHxf6e7rJjjuRttbcgCylQ==}
@@ -1425,10 +1422,6 @@ packages:
 
   brace-expansion@2.1.8:
     resolution: {integrity: sha512-BnlDzDYQoplTsZSvPi86CNzmbcb07X8ufR8fk1zivaiEJlXJkiq1MQyDCVmlWcsWbj6aWXqHnrwwevbrm/Saig==}
-
-  brace-expansion@5.1.0:
-    resolution: {integrity: sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==}
-    engines: {node: 20 || >=22}
 
   brace-expansion@5.1.6:
     resolution: {integrity: sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==}
@@ -2591,8 +2584,8 @@ packages:
     resolution: {integrity: sha512-VP79XUPxV2CigYP3jWwAUFSku2aKqBH7uTAapFWCBqutsbmDo96KY5o8uh6U+/YSIn5OxJnXp73beVkpqMIGhA==}
     engines: {node: '>=18'}
 
-  minimatch@11.0.13:
-    resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
+  minimatch@11.0.22:
+    resolution: {integrity: sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==}
     engines: {node: 20 || >=22}
 
   minimatch@11.0.26:
@@ -4114,8 +4107,6 @@ snapshots:
       '@types/node': 26.6.11
     optional: true
 
-  '@isaacs/nonrecursive-glob-match@1.1.0': {}
-
   '@isaacs/nonrecursive-glob-match@1.1.13': {}
 
   '@jridgewell/gen-mapping@0.3.13':
@@ -4160,7 +4151,7 @@ snapshots:
       indent-string: 4.0.0
       is-wsl: 2.2.0
       lilconfig: 3.1.5
-      minimatch: 11.0.13
+      minimatch: 11.0.22
       semver: 7.8.6
       string-width: 4.2.3
       supports-color: 8.1.1
@@ -4495,7 +4486,7 @@ snapshots:
       isbinaryfile: 5.0.7
       mem-fs: 6.0.0(@types/node@26.6.11)(@types/vinyl@2.0.12)
       mem-fs-editor: 12.1.0(@types/node@26.6.11)(mem-fs@6.0.0(@types/node@26.6.11)(@types/vinyl@2.0.12))
-      minimatch: 11.0.13
+      minimatch: 11.0.22
       p-transform: 5.0.1
       pretty-bytes: 7.2.0
       slash: 5.1.0
@@ -4508,7 +4499,7 @@ snapshots:
   '@yeoman/transform@2.1.2(@types/node@26.6.11)':
     dependencies:
       '@types/node': 26.6.11
-      minimatch: 11.0.13
+      minimatch: 11.0.22
 
   '@yeoman/types@1.14.0(@types/node@26.6.11)(@yeoman/adapter@5.2.0(@types/node@26.6.11))(mem-fs@6.0.0(@types/node@26.6.11)(@types/vinyl@2.0.12))':
     dependencies:
@@ -4735,10 +4726,6 @@ snapshots:
   brace-expansion@2.1.8:
     dependencies:
       balanced-match: 1.0.2
-
-  brace-expansion@5.1.0:
-    dependencies:
-      balanced-match: 4.0.4
 
   brace-expansion@5.1.6:
     dependencies:
@@ -5894,7 +5881,7 @@ snapshots:
       ejs: 6.0.1
       isbinaryfile: 5.0.7
       mem-fs: 6.0.0(@types/node@26.6.11)(@types/vinyl@2.0.12)
-      minimatch: 11.0.13
+      minimatch: 11.0.22
       multimatch: 8.0.0
       normalize-path: 3.0.0
       textextensions: 6.11.0
@@ -5935,10 +5922,10 @@ snapshots:
   mimic-function@5.0.1:
     optional: true
 
-  minimatch@11.0.13:
+  minimatch@11.0.22:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.1.0
-      brace-expansion: 5.1.0
+      '@isaacs/nonrecursive-glob-match': 1.1.13
+      brace-expansion: 5.1.6
 
   minimatch@11.0.26:
     dependencies:
@@ -5969,7 +5956,7 @@ snapshots:
     dependencies:
       array-differ: 4.0.0
       array-union: 3.0.1
-      minimatch: 11.0.13
+      minimatch: 11.0.22
 
   mute-stream@0.0.8: {}
 
