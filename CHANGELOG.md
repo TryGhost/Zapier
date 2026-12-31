@@ -1,3 +1,18 @@
+## Unreleased
+
+New:
+
+* (New) Complimentary tier expiry. Create Member and Update Member have a
+  "Complimentary tier expiry" next to "Complimentary tier": Forever, 1 month,
+  3 months, 6 months, 1 year, or Custom date, which asks for the day it ends.
+  A preset ends at the start of the UTC day that many months away, as in
+  Ghost Admin. Leave it blank for a tier that never expires. On Update
+  Member, setting a tier with a blank expiry or Forever removes any expiry
+  the member's tier had. A custom date before today (in UTC) stops the Zap,
+  and so does combining an expiry other than Forever with "Remove
+  complimentary subscriptions" or the deprecated "Complimentary premium
+  plan".
+
 ## 3.3.0
 
 New:

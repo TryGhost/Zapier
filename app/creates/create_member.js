@@ -4,6 +4,7 @@ import {
     customFieldOutputs,
     customFieldValuesFrom,
 } from '../lib/custom_fields.js';
+import { compExpiryAt, hasCompExpiry } from '../lib/comp_expiry.js';
 
 // Throws if the created member is missing metafields that were sent. Older Ghost
 // versions silently drop metafields on create.
@@ -48,17 +49,25 @@ const createMember = async (z, bundle) => {
         memberData.labels = bundle.inputData.labels;
     }
 
-    // a specific complimentary tier and the deprecated default-tier boolean
-    // are mutually exclusive - error rather than guess which one was meant.
-    // isEnabled keeps a stringified 'false' from tripping the error
-    if (bundle.inputData.comped_tier && isEnabled(bundle.inputData.comped)) {
+    // a specific complimentary tier (and its expiry) and the deprecated
+    // default-tier boolean are mutually exclusive - error rather than guess
+    // which one was meant. isEnabled keeps a stringified 'false' from
+    // tripping the error
+    if (
+        (bundle.inputData.comped_tier || hasCompExpiry(bundle.inputData)) &&
+        isEnabled(bundle.inputData.comped)
+    ) {
         throw new z.errors.HaltedError(
-            'Use either "Complimentary tier" or the deprecated "Complimentary premium plan", not both.',
+            'Use either "Complimentary tier" and "Complimentary tier expiry", or the deprecated "Complimentary premium plan", not both.',
         );
     }
 
     if (bundle.inputData.comped_tier) {
-        memberData.tiers = [{ id: bundle.inputData.comped_tier }];
+        const tier = { id: bundle.inputData.comped_tier };
+        if (hasCompExpiry(bundle.inputData)) {
+            tier.expiry_at = compExpiryAt(z, bundle.inputData);
+        }
+        memberData.tiers = [tier];
     } else if (bundle.inputData.comped) {
         memberData.comped = bundle.inputData.comped;
     }
@@ -204,7 +213,39 @@ export default {
                 required: false,
                 dynamic: 'tier_created.id.name',
                 helpText:
-                    'Give the member a free of charge subscription to a specific paid tier. Cannot be combined with "Complimentary premium plan".',
+                    'Give the member a free of charge subscription to a specific paid tier. Set how long it lasts with "Complimentary tier expiry". Cannot be combined with "Complimentary premium plan".',
+            },
+            {
+                key: 'comped_expiry',
+                label: 'Complimentary tier expiry',
+                required: false,
+                choices: {
+                    forever: 'Forever',
+                    '1_month': '1 month',
+                    '3_months': '3 months',
+                    '6_months': '6 months',
+                    '1_year': '1 year',
+                    custom: 'Custom date',
+                },
+                helpText:
+                    'How long the "Complimentary tier" lasts. Leave blank or choose Forever for one that never expires, or choose Custom date to pick the day it ends. Only used with "Complimentary tier".',
+                altersDynamicFields: true,
+            },
+            function (z, bundle) {
+                if (bundle.inputData.comped_expiry !== 'custom') {
+                    return [];
+                }
+
+                return [
+                    {
+                        key: 'comped_expiry_date',
+                        label: 'Complimentary tier expiry date',
+                        type: 'datetime',
+                        required: true,
+                        helpText:
+                            'When the complimentary tier ends. It cannot be before today, going by UTC. Ghost removes expired complimentary tiers once a day.',
+                    },
+                ];
             },
             {
                 key: 'comped',

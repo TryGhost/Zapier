@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import nock from 'nock';
 
 import zapier from 'zapier-platform-core';
@@ -547,6 +547,95 @@ describe('Creates', function () {
             );
         });
 
+        describe('complimentary tier expiry', function () {
+            const MEMBER_ID = '5c9c9c8d51b5bf974afad2a4';
+            const TIER_ID = '6220aa04dd8021001c50e6e2';
+            const updatedMember = {
+                id: MEMBER_ID,
+                name: 'Test Member',
+                email: 'test@example.com',
+                status: 'comped',
+                labels: [],
+                created_at: '2019-10-03T11:54:10.123Z',
+                updated_at: '2019-10-03T11:54:10.123Z',
+            };
+
+            const perform = (inputData) =>
+                appTester(App.creates.update_member.operation.perform, {
+                    authData,
+                    inputData: { id: MEMBER_ID, ...inputData },
+                });
+
+            const expectEdit = (member) =>
+                apiMock
+                    .put(`/ghost/api/admin/members/${MEMBER_ID}/`, { members: [member] })
+                    .reply(200, { members: [updatedMember] });
+
+            beforeEach(function () {
+                // only Date is faked so nock keeps working
+                vi.useFakeTimers({ toFake: ['Date'] });
+                vi.setSystemTime(new Date('2026-12-09T15:30:00.000Z'));
+            });
+
+            afterEach(function () {
+                vi.useRealTimers();
+            });
+
+            it.each([
+                [{ comped_expiry: '6_months' }, '2027-06-09T00:00:00.000Z'],
+                [
+                    { comped_expiry: 'custom', comped_expiry_date: '2027-03-01' },
+                    '2027-03-01T00:00:00.000Z',
+                ],
+            ])('sets an expiring complimentary tier (%j)', async function (expiryInput, expiry_at) {
+                expectEdit({ tiers: [{ id: TIER_ID, expiry_at }] });
+
+                const member = await perform({ comped_tier: TIER_ID, ...expiryInput });
+
+                expect(apiMock.isDone()).toBe(true);
+                expect(member.status).toBe('comped');
+            });
+
+            it('sends the tier without expiry_at for Forever, which clears an old expiry', async function () {
+                expectEdit({ tiers: [{ id: TIER_ID }] });
+
+                // a custom date left over from an earlier edit is ignored
+                await perform({
+                    comped_tier: TIER_ID,
+                    comped_expiry: 'forever',
+                    comped_expiry_date: '2027-03-01',
+                });
+
+                expect(apiMock.isDone()).toBe(true);
+            });
+
+            it('ignores an expiry when no complimentary tier is set', async function () {
+                expectEdit({ name: 'Renamed' });
+
+                await perform({ name: 'Renamed', comped_expiry: '1_year' });
+
+                expect(apiMock.isDone()).toBe(true);
+            });
+
+            it('rejects combining an expiry with the remove flag', async function () {
+                await expect(
+                    perform({ comped_expiry: '1_month', comped_remove: true }),
+                ).rejects.toMatchObject({
+                    name: 'HaltedError',
+                    message: expect.stringMatching(/not both/),
+                });
+            });
+
+            it('rejects combining an expiry with the deprecated comped flag', async function () {
+                await expect(
+                    perform({ comped_expiry: '1_month', comped: false }),
+                ).rejects.toMatchObject({
+                    name: 'HaltedError',
+                    message: expect.stringMatching(/leave it blank/),
+                });
+            });
+        });
+
         it('updates a member subscribed to multiple newsletters', function () {
             let bundle = Object.assign(
                 {},
@@ -695,6 +784,7 @@ describe('Creates', function () {
             // indexes of the dynamic field functions within operation.inputFields
             const SUBSCRIPTION_FIELD = 5;
             const NEWSLETTERS_FIELD = 6;
+            const EXPIRY_DATE_FIELD = 10;
 
             it('shows the subscribed field for a single newsletter', function () {
                 let bundle = Object.assign(
@@ -792,6 +882,51 @@ describe('Creates', function () {
                     expect(fields.length).toEqual(0);
                 });
             });
+
+            it('offers forever, the expiry presets, and a custom date', function () {
+                const expiryField = App.creates.update_member.operation.inputFields.find(
+                    (field) => field.key === 'comped_expiry',
+                );
+
+                // the keys must stay in step with app/lib/comp_expiry.js
+                expect(Object.keys(expiryField.choices)).toEqual([
+                    'forever',
+                    '1_month',
+                    '3_months',
+                    '6_months',
+                    '1_year',
+                    'custom',
+                ]);
+            });
+
+            it('shows a required expiry date field for a custom expiry', function () {
+                return appTester(
+                    App.creates.update_member.operation.inputFields[EXPIRY_DATE_FIELD],
+                    {
+                        authData,
+                        inputData: { comped_expiry: 'custom' },
+                    },
+                ).then(([field]) => {
+                    expect(field.key).toEqual('comped_expiry_date');
+                    expect(field.type).toEqual('datetime');
+                    expect(field.required).toEqual(true);
+                });
+            });
+
+            it.each([[undefined], ['forever'], ['1_year']])(
+                'hides the expiry date field for %j',
+                function (comped_expiry) {
+                    return appTester(
+                        App.creates.update_member.operation.inputFields[EXPIRY_DATE_FIELD],
+                        {
+                            authData,
+                            inputData: { comped_expiry },
+                        },
+                    ).then((fields) => {
+                        expect(fields.length).toEqual(0);
+                    });
+                },
+            );
         });
     });
 });

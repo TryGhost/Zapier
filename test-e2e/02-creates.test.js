@@ -3,6 +3,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 
 import { App, appTester, getAuthData, fixtures } from './helpers';
 import { OWNER } from './setup/bootstrap';
+import { compExpiryAt } from '../app/lib/comp_expiry.js';
 
 describe('E2E Creates', function () {
     let authData;
@@ -94,6 +95,72 @@ describe('E2E Creates', function () {
             // the same Stripe-gated status recalculation as above: on a
             // Stripe-connected site this member would become 'comped'
             expect(updated.status).toBe('free');
+        });
+
+        describe('with an expiry', function () {
+            let memberId;
+
+            it('creates a member whose complimentary tier expires after a preset', async function () {
+                // the date maths is unit tested; this checks Ghost stores and
+                // returns the expiry the app sends. The app works it out
+                // between these two calls, so it matches one of them even
+                // if UTC midnight passes during the request
+                const expectedExpiryAt = () =>
+                    compExpiryAt({ errors: {} }, { comped_expiry: '1_year' });
+                const expiryBefore = expectedExpiryAt();
+
+                const member = await appTester(App.creates.create_member.operation.perform, {
+                    authData,
+                    inputData: {
+                        name: fixtures.expiringCompMember.name,
+                        email: fixtures.expiringCompMember.email,
+                        comped_tier: paidTier.id,
+                        comped_expiry: '1_year',
+                        send_email: false,
+                    },
+                });
+                memberId = member.id;
+                const expiryAfter = expectedExpiryAt();
+
+                expect(member.status).toBe('comped');
+                expect(member.tiers).toHaveLength(1);
+                expect(member.tiers[0].id).toBe(paidTier.id);
+                expect([expiryBefore, expiryAfter]).toContain(
+                    new Date(member.tiers[0].expiry_at).toISOString(),
+                );
+            });
+
+            it('changes the expiry to a custom date on update', async function () {
+                const updated = await appTester(App.creates.update_member.operation.perform, {
+                    authData,
+                    inputData: {
+                        id: memberId,
+                        comped_tier: paidTier.id,
+                        comped_expiry: 'custom',
+                        comped_expiry_date: '2030-06-15T12:00:00Z',
+                    },
+                });
+
+                expect(updated.tiers).toHaveLength(1);
+                expect(new Date(updated.tiers[0].expiry_at).toISOString()).toBe(
+                    '2030-06-15T12:00:00.000Z',
+                );
+            });
+
+            it('clears the expiry when the tier is set to last forever', async function () {
+                const updated = await appTester(App.creates.update_member.operation.perform, {
+                    authData,
+                    inputData: {
+                        id: memberId,
+                        comped_tier: paidTier.id,
+                        comped_expiry: 'forever',
+                    },
+                });
+
+                expect(updated.tiers).toHaveLength(1);
+                expect(updated.tiers[0].id).toBe(paidTier.id);
+                expect(updated.tiers[0].expiry_at).toBeNull();
+            });
         });
 
         it('rejects the deprecated comped flag without Stripe connected', async function () {
